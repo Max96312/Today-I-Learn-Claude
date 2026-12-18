@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 운세 카드</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--gold:#d4af6a;--gold2:#f3dc9e;--violet:#7c5cff;--ink:#07050f}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#e8e2f5;
+    font-family:"Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",serif;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(124,92,255,.28),transparent 55%),
+      radial-gradient(ellipse at 90% 100%,rgba(212,175,106,.12),transparent 50%),
+      var(--ink);
+    overflow-x:hidden}
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;width:100%;max-width:480px;text-align:center}
+  h1{font-size:1.8rem;font-weight:600;letter-spacing:.12em;color:var(--gold2);
+    text-shadow:0 0 18px rgba(212,175,106,.5);margin-bottom:6px}
+  .sub{font-size:.8rem;letter-spacing:.35em;color:var(--gold);opacity:.8;margin-bottom:4px}
+  .date{opacity:.55;font-size:.85rem;margin-bottom:26px}
+  .deck{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .slot{aspect-ratio:2/3;perspective:700px}
+  .card{position:relative;width:100%;height:100%;transition:transform .8s,opacity .5s,box-shadow .5s;transform-style:preserve-3d;border-radius:12px}
+  .face,.back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column}
+  .back{background:radial-gradient(circle at 50% 50%,#2a1f5c,#120c2b 70%);
+    border:1px solid var(--gold);box-shadow:inset 0 0 0 4px #120c2b,inset 0 0 0 5px rgba(212,175,106,.45),0 0 14px rgba(124,92,255,.25);
+    font-size:1.5rem;color:var(--gold2);text-shadow:0 0 10px var(--gold)}
+  .face{transform:rotateY(180deg);background:linear-gradient(160deg,#1c1440,#0b0719);
+    border:1px solid var(--gold2);font-size:2.2rem;gap:6px;box-shadow:0 0 28px rgba(212,175,106,.6)}
+  .face small{font-size:.7rem;color:var(--gold2);letter-spacing:.15em}
+  .slot.picked .card{transform:rotateY(180deg) scale(1.1);z-index:2}
+  .slot.dim .card{opacity:.25}
+  .slot.shake .card{animation:float .6s ease-in-out infinite;box-shadow:0 0 20px rgba(124,92,255,.6)}
+  .slot:nth-child(even).shake .card{animation-delay:.15s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  button{width:100%;padding:15px;border-radius:12px;font-size:1.05rem;font-weight:600;letter-spacing:.2em;cursor:pointer;
+    background:linear-gradient(135deg,#2a1f5c,#1a1240);color:var(--gold2);font-family:inherit;
+    border:1px solid var(--gold);box-shadow:0 0 18px rgba(124,92,255,.35);transition:box-shadow .3s,transform .2s}
+  button:hover:not(:disabled){box-shadow:0 0 28px rgba(212,175,106,.55);transform:translateY(-1px)}
+  button:disabled{opacity:.5;cursor:default}
+  #result{margin-top:26px;background:rgba(18,12,43,.7);border:1px solid rgba(212,175,106,.4);
+    border-radius:16px;padding:24px 22px;display:none;animation:fade .8s;box-shadow:0 0 30px rgba(124,92,255,.2)}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  #rname{font-size:1.35rem;font-weight:700;color:var(--gold2);letter-spacing:.1em;margin-bottom:12px;text-shadow:0 0 12px rgba(212,175,106,.5)}
+  #rmsg{line-height:1.9;color:#d9d1ec}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <div class="sub">✦ TAROT ✦</div>
+  <h1>오늘의 운세</h1>
+  <div class="date" id="date"></div>
+  <div class="deck" id="deck"></div>
+  <button id="go">카드 뽑기</button>
+  <div id="result"><div id="rname"></div><p id="rmsg"></p></div>
+</div>
+<script>
+const CARDS=[
+  {icon:'🌞',name:'태양',msg:'오늘은 모든 일이 환하게 풀리는 날. 자신감을 갖고 먼저 나서 보세요.'},
+  {icon:'🌙',name:'달',msg:'직감이 예민해지는 하루. 마음의 소리에 귀 기울이면 답이 보입니다.'},
+  {icon:'⭐',name:'별',msg:'오래 품은 소망에 희망의 빛이 비칩니다. 포기하지 말고 한 걸음 더.'},
+  {icon:'🍀',name:'행운',msg:'뜻밖의 행운이 찾아옵니다. 작은 기회도 놓치지 마세요.'},
+  {icon:'💞',name:'사랑',msg:'따뜻한 마음이 오가는 날. 소중한 사람에게 먼저 안부를 전해 보세요.'},
+  {icon:'💰',name:'재물',msg:'금전운이 좋습니다. 다만 충동구매만 조심하면 알찬 하루가 됩니다.'},
+  {icon:'🌊',name:'변화',msg:'새로운 흐름이 다가옵니다. 변화를 두려워하지 말고 물결을 타세요.'},
+  {icon:'🛡️',name:'신중',msg:'서두르면 실수하기 쉬운 날. 한 번 더 확인하고 천천히 나아가세요.'}
+];
+const $=id=>document.getElementById(id);
+$('date').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+const deck=$('deck');
+function build(){
+  deck.innerHTML=CARDS.map(c=>`<div class="slot"><div class="card"><div class="back">✦</div><div class="face">${c.icon}<small>${c.name}</small></div></div></div>`).join('');
+}
+build();
+let busy=false;
+$('go').onclick=()=>{
+  if(busy)return; busy=true;
+  $('go').disabled=true; $('result').style.display='none';
+  build();
+  const slots=[...deck.children];
+  slots.forEach(s=>s.classList.add('shake'));
+  setTimeout(()=>{
+    slots.forEach(s=>s.classList.remove('shake'));
+    const i=Math.floor(Math.random()*CARDS.length);
+    slots.forEach((s,k)=>s.classList.add(k===i?'picked':'dim'));
+    setTimeout(()=>{
+      $('rname').textContent=`${CARDS[i].icon} ${CARDS[i].name}`;
+      $('rmsg').textContent=CARDS[i].msg;
+      $('result').style.display='block';
+      $('go').textContent='다시 뽑기'; $('go').disabled=false; busy=false;
+    },800);
+  },1100);
+};
+
+// 반짝이는 별 배경
+const cv=$('stars'),ctx=cv.getContext('2d');let S=[];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;
+  S=Array.from({length:Math.min(140,innerWidth/8)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:Math.random()*.02+.005}));}
+addEventListener('resize',resize);resize();
+(function tick(){ctx.clearRect(0,0,cv.width,cv.height);
+  for(const t of S){t.p+=t.s;ctx.globalAlpha=.25+.6*Math.abs(Math.sin(t.p));ctx.fillStyle='#f3dc9e';
+    ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,6.28);ctx.fill();}
+  requestAnimationFrame(tick);})();
+</script>
+</body>
+</html>
