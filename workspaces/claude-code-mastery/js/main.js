@@ -36,24 +36,26 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-// 프로젝트 카드 렌더링
+// 프로젝트 카드 렌더링 (카드마다 다른 파스텔 그라데이션 적용)
 function renderProjects() {
   const container = document.getElementById('project-list');
   container.innerHTML = projects
     .map(
-      (project) => `
-      <article class="card flex flex-col overflow-hidden !p-0">
-        <img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)} 썸네일" loading="lazy" width="600" height="360" class="aspect-[5/3] w-full bg-slate-200 object-cover dark:bg-slate-700" />
-        <div class="flex flex-1 flex-col p-5">
-        <h3 class="text-lg font-bold">${escapeHtml(project.name)}</h3>
-        <p class="mt-2 flex-1 text-sm text-slate-600 dark:text-slate-400">${escapeHtml(project.description)}</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          ${project.tech.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+      (project, index) => `
+      <article class="project">
+        <div class="project-visual grad-${index % 3}">
+          <img class="project-thumb" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)} 썸네일" loading="lazy" width="600" height="360" />
+          <a class="arrow-btn" href="${escapeHtml(project.demoUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(project.name)} 데모 보기 (새 탭에서 열기)">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
         </div>
-        <div class="mt-4 flex gap-4 text-sm font-semibold text-brand-600 dark:text-brand-500">
-          <a href="${escapeHtml(project.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="${escapeHtml(project.demoUrl)}" target="_blank" rel="noopener noreferrer">데모</a>
-        </div>
+        <div class="project-body">
+          <h3>${escapeHtml(project.name)}</h3>
+          <p class="text-muted mt-1 text-sm">${escapeHtml(project.description)}</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${project.tech.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <a class="project-link mt-3 inline-block" href="${escapeHtml(project.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub 보기</a>
         </div>
       </article>`
     )

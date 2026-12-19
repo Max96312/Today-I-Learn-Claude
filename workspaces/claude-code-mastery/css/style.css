@@ -1,7 +1,68 @@
-/* 공통 컴포넌트 (Tailwind 유틸리티를 @apply 없이 CDN 환경에서 쓰기 위해 순수 CSS로 작성) */
+/* ==========================================================
+   디자인 토큰: 색상, 간격, 라운드, 그림자를 여기서만 관리합니다.
+   (CDN 환경이라 Tailwind @apply를 쓸 수 없어 순수 CSS로 작성)
+   ========================================================== */
+:root {
+  --bg: #ffffff;
+  --surface: #f4f5f7;
+  --surface-strong: #ffffff;
+  --border: rgba(0, 0, 0, 0.06);
+  --text: #191f28;
+  --muted: #6b7684;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 
+  /* 파스텔 그라데이션 */
+  --grad-lavender: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 45%, #ddd6fe 100%);
+  --grad-sky: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 45%, #e0f2fe 100%);
+  --grad-peach: linear-gradient(135deg, #ffe4e6 0%, #fde2cf 50%, #fef3c7 100%);
+  --grad-hero: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 30%, #dbeafe 60%, #fde7d9 100%);
+
+  /* 간격 스케일 (8px 배수) */
+  --space-section: 3rem; /* 위아래 패딩이 겹쳐 섹션 사이는 6rem */
+  --space-title: 2rem;
+  --space-card: 1.5rem;
+  --gap: 1.25rem;
+  --radius: 1.5rem;
+  --radius-sm: 1rem;
+}
+
+.dark {
+  --bg: #0b0d12;
+  --surface: #15181f;
+  --surface-strong: #1c2029;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f2f4f6;
+  --muted: #9aa4b2;
+  --accent: #a5b4fc;
+  --accent-soft: #1e2140;
+  --shadow: none;
+
+  --grad-lavender: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+  --grad-sky: linear-gradient(135deg, #0c1a3a 0%, #1e3a8a 100%);
+  --grad-peach: linear-gradient(135deg, #2a1420 0%, #4a2340 100%);
+  --grad-hero:
+    radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.4), transparent 55%),
+    radial-gradient(circle at 95% 100%, rgba(236, 72, 153, 0.2), transparent 50%),
+    #12151d;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --space-section: 2rem;
+  }
+}
+
+/* ---------- 기본 ---------- */
 html {
   scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s, color 0.3s;
 }
 
 /* 고정 네비게이션 높이만큼 앵커 위치 보정 */
@@ -9,172 +70,291 @@ section[id] {
   scroll-margin-top: 4rem;
 }
 
+.text-muted {
+  color: var(--muted);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 레이아웃 ---------- */
 .section {
   max-width: 48rem;
   margin: 0 auto;
-  padding: 4rem 1rem;
-}
-
-/* 배경색이 있는 섹션은 가로 전체에 배경이 깔리도록 처리 */
-.section.bg-slate-50 {
-  max-width: none;
-  padding-left: max(1rem, calc((100vw - 48rem) / 2 + 1rem));
-  padding-right: max(1rem, calc((100vw - 48rem) / 2 + 1rem));
+  padding: var(--space-section) 1rem;
 }
 
 .section-title {
-  margin-bottom: 1.5rem;
-  font-size: 1.75rem;
+  margin-bottom: var(--space-title);
+  font-size: 2rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-.section-title::after {
-  content: '';
+/* ---------- 네비게이션 ---------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.logo {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mobile-menu {
+  border-top: 1px solid var(--border);
+}
+
+.nav-link {
   display: block;
-  width: 2.5rem;
-  height: 4px;
-  margin-top: 0.5rem;
-  border-radius: 2px;
-  background: #4f46e5;
-}
-
-.card {
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
-  background: #fff;
-  padding: 1.25rem;
-}
-
-.dark .card {
-  border-color: #334155;
-  background: #1e293b;
-}
-
-.btn-primary,
-.btn-outline {
-  display: inline-block;
-  border-radius: 0.5rem;
-  padding: 0.6rem 1.2rem;
-  font-size: 0.9rem;
-  font-weight: 600;
+  border-radius: 9999px;
+  padding: 0.4rem 0.8rem;
+  color: var(--muted);
   transition: background-color 0.2s, color 0.2s;
 }
-
-.btn-primary {
-  background: #4f46e5;
-  color: #fff;
+.nav-link:hover {
+  color: var(--text);
 }
-.btn-primary:hover {
-  background: #4338ca;
-}
-
-.btn-outline {
-  border: 1px solid #4f46e5;
-  color: #4f46e5;
-}
-.btn-outline:hover {
-  background: #eef2ff;
-}
-.dark .btn-outline {
-  border-color: #818cf8;
-  color: #a5b4fc;
-}
-.dark .btn-outline:hover {
-  background: #334155;
+.nav-link.active {
+  background: var(--surface);
+  color: var(--text);
 }
 
 .icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.5rem;
-  padding: 0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  transition: background-color 0.2s;
 }
 .icon-btn:hover {
-  background: #f1f5f9;
-}
-.dark .icon-btn:hover {
-  background: #334155;
+  background: var(--surface);
 }
 
-/* 네비게이션 링크 및 현재 섹션 강조 */
-.nav-link {
-  color: #475569;
-  transition: color 0.2s;
+/* ---------- 버튼, 태그 ---------- */
+.btn-primary,
+.btn-outline {
+  display: inline-block;
+  border-radius: 9999px;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: transform 0.2s, background-color 0.2s;
 }
-.dark .nav-link {
-  color: #cbd5e1;
+.btn-primary {
+  background: var(--text);
+  color: var(--bg);
 }
-.nav-link:hover,
-.nav-link.active {
-  color: #4f46e5;
+.btn-primary:hover {
+  transform: translateY(-2px);
 }
-.dark .nav-link:hover,
-.dark .nav-link.active {
-  color: #a5b4fc;
+.btn-outline {
+  background: var(--surface-strong);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.btn-outline:hover {
+  transform: translateY(-2px);
 }
 
-/* 포커스 표시 (키보드 접근성) */
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid #4f46e5;
-  outline-offset: 2px;
+.tag {
+  display: inline-block;
+  border-radius: 9999px;
+  background: var(--surface);
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
-/* 스킬 바 */
+/* ---------- 카드 ---------- */
+.card {
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-card);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding: 6rem 1rem 0;
+}
+
+.hero-panel {
+  border-radius: 2rem;
+  background: var(--grad-hero);
+  padding: 3rem 2rem;
+}
+
+.hero-avatar {
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  background: var(--surface-strong);
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.18);
+}
+.dark .hero-avatar {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.hero-title {
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+/* ---------- 스킬 ---------- */
+#skills li {
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+}
+#skills li > div:first-child span:last-child {
+  color: var(--muted);
+}
+
 .skill-track {
-  height: 0.6rem;
+  height: 0.5rem;
   overflow: hidden;
   border-radius: 9999px;
-  background: #e2e8f0;
-}
-.dark .skill-track {
-  background: #334155;
+  background: var(--border);
 }
 .skill-bar {
   width: 0;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  background: linear-gradient(90deg, #818cf8, #4f46e5);
   transition: width 1s ease-out;
 }
 
-/* 기술 태그 */
-.tag {
-  display: inline-block;
-  border-radius: 9999px;
-  background: #e0e7ff;
-  padding: 0.15rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #4338ca;
+/* ---------- 경력 타임라인 ---------- */
+.timeline {
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--border);
 }
-.dark .tag {
-  background: #312e81;
-  color: #c7d2fe;
+.timeline > li {
+  position: relative;
+}
+.timeline > li::before {
+  content: '';
+  position: absolute;
+  top: 1.75rem;
+  left: calc(-1.5rem - 7px);
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--bg);
+  border-radius: 9999px;
+  background: var(--accent);
 }
 
-/* SNS 링크 카드 */
+/* ---------- 프로젝트 (renderProjects에서 생성) ---------- */
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.project-visual {
+  position: relative;
+  border-radius: var(--radius);
+  padding: 1.25rem 1.25rem 3.5rem;
+  transition: transform 0.25s;
+}
+.project:hover .project-visual {
+  transform: translateY(-4px);
+}
+.project-visual.grad-0 {
+  background: var(--grad-lavender);
+}
+.project-visual.grad-1 {
+  background: var(--grad-sky);
+}
+.project-visual.grad-2 {
+  background: var(--grad-peach);
+}
+
+.project-thumb {
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+  object-fit: cover;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 우하단 원형 화살표 버튼 */
+.arrow-btn {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #191f28;
+  transition: transform 0.2s, background-color 0.2s;
+}
+.arrow-btn:hover {
+  transform: scale(1.08);
+  background: #fff;
+}
+.dark .arrow-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #f2f4f6;
+}
+.dark .arrow-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.project-body h3 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.project-link {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ---------- SNS ---------- */
 .sns-link {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
-  background: #fff;
-  padding: 1.25rem 0.5rem;
-  font-weight: 600;
-  transition: transform 0.2s, border-color 0.2s, color 0.2s;
-}
-.dark .sns-link {
-  border-color: #334155;
-  background: #1e293b;
+  gap: 0.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-card) 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: transform 0.2s, background 0.2s;
 }
 .sns-link:hover {
   transform: translateY(-4px);
-  border-color: #4f46e5;
-  color: #4f46e5;
+  background: var(--grad-lavender);
+}
+.sns-icon {
+  box-sizing: content-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  background: var(--surface-strong);
+  padding: 0.75rem;
+  box-shadow: var(--shadow);
 }
 .sns-url {
   display: none; /* 화면에서는 숨기고 인쇄할 때만 표시 */
@@ -182,7 +362,25 @@ button:focus-visible {
   font-weight: 400;
 }
 
-/* 스크롤 시 나타나는 효과 (JS가 동작할 때만 적용) */
+/* ---------- 연락처 CTA ---------- */
+.cta-card {
+  border-radius: var(--radius);
+  background: var(--grad-lavender);
+  padding: 2rem;
+}
+.status-text {
+  color: var(--accent);
+}
+
+/* ---------- 푸터 ---------- */
+.site-footer {
+  padding: 2rem 1rem 3rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* ---------- 스크롤 등장 효과 (JS가 동작할 때만 적용) ---------- */
 .js .reveal {
   opacity: 0;
   transform: translateY(24px);
@@ -193,7 +391,7 @@ button:focus-visible {
   transform: none;
 }
 
-/* 맨 위로 가기 버튼 */
+/* ---------- 맨 위로 가기 ---------- */
 .to-top {
   position: fixed;
   right: 1.25rem;
@@ -205,9 +403,9 @@ button:focus-visible {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 9999px;
-  background: #4f46e5;
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -223,12 +421,16 @@ button:focus-visible {
     scroll-behavior: auto;
   }
   .js .reveal,
-  .skill-bar {
+  .skill-bar,
+  .project-visual,
+  .sns-link {
     transition: none;
   }
 }
 
-/* 인쇄(PDF 저장) 스타일 */
+/* ==========================================================
+   인쇄(PDF 저장): 그라데이션을 걷어내고 흰 배경으로 출력
+   ========================================================== */
 @media print {
   @page {
     size: A4;
@@ -244,20 +446,26 @@ button:focus-visible {
   #to-top,
   #print-btn,
   #copy-email,
-  #copy-status {
+  #copy-status,
+  .arrow-btn {
     display: none !important;
   }
 
-  #hero {
-    min-height: auto;
+  .hero {
     padding: 0;
+  }
+  .hero-panel,
+  .cta-card,
+  .project-visual {
     background: none !important;
+    padding: 0 !important;
+  }
+  .hero-panel {
+    padding: 1rem 0 !important;
   }
 
-  .section,
-  .section.bg-slate-50 {
+  .section {
     padding: 1rem 0 !important;
-    background: none !important;
   }
 
   .js .reveal {
@@ -271,14 +479,19 @@ button:focus-visible {
   }
 
   .card,
-  .sns-link {
+  #skills li,
+  .sns-link,
+  .project {
     break-inside: avoid;
-    border-color: #ccc !important;
+    border: 1px solid #ccc;
     background: #fff !important;
+  }
+  .project {
+    border: 0;
   }
 
   /* 인쇄에서는 SNS 아이콘 대신 URL 텍스트를 보여줌 */
-  .sns-link svg {
+  .sns-icon {
     display: none;
   }
   .sns-url {

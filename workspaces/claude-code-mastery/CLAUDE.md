@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 구조
 
 - `index.html`: 메인 페이지. Tailwind CDN과 `tailwind.config`(다크모드 `class`, Pretendard, `brand` 색상)를 포함합니다. `<head>`의 인라인 스크립트가 렌더링 전에 다크모드를 적용하므로 지우면 깜빡임이 생깁니다.
-- `css/style.css`: 공통 컴포넌트(`.card`, `.btn-*`, `.sns-link`, `.tag`), 스크롤 등장 효과, `@media print` 인쇄 스타일. CDN 환경이라 `@apply`를 쓸 수 없어 순수 CSS로 작성합니다.
+- `css/style.css`: 맨 위 CSS 변수(`:root`, `.dark`)가 색상, 간격, 라운드, 파스텔 그라데이션의 단일 출처입니다. 색상이나 간격은 변수만 바꾸고, 공통 컴포넌트(`.card`, `.btn-*`, `.sns-link`, `.tag`)와 `@media print` 인쇄 스타일도 여기에 있습니다. CDN 환경이라 `@apply`를 쓸 수 없어 순수 CSS로 작성하며, 같은 요소에 Tailwind 유틸리티와 같은 속성을 겹쳐 지정하면 Tailwind가 이깁니다.
 - `js/main.js`: `projects` 배열이 프로젝트 섹션을 동적으로 렌더링합니다. 다크모드, 햄버거 메뉴, `IntersectionObserver` 효과, 이메일 복사를 담당합니다.
 - `assets/images/`: 프로필 사진, 프로젝트 썸네일 (현재 비어 있음)
 
