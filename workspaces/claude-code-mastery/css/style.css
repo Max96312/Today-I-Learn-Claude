@@ -1,0 +1,287 @@
+/* 공통 컴포넌트 (Tailwind 유틸리티를 @apply 없이 CDN 환경에서 쓰기 위해 순수 CSS로 작성) */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 고정 네비게이션 높이만큼 앵커 위치 보정 */
+section[id] {
+  scroll-margin-top: 4rem;
+}
+
+.section {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+}
+
+/* 배경색이 있는 섹션은 가로 전체에 배경이 깔리도록 처리 */
+.section.bg-slate-50 {
+  max-width: none;
+  padding-left: max(1rem, calc((100vw - 48rem) / 2 + 1rem));
+  padding-right: max(1rem, calc((100vw - 48rem) / 2 + 1rem));
+}
+
+.section-title {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.section-title::after {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 2px;
+  background: #4f46e5;
+}
+
+.card {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1.25rem;
+}
+
+.dark .card {
+  border-color: #334155;
+  background: #1e293b;
+}
+
+.btn-primary,
+.btn-outline {
+  display: inline-block;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-primary {
+  background: #4f46e5;
+  color: #fff;
+}
+.btn-primary:hover {
+  background: #4338ca;
+}
+
+.btn-outline {
+  border: 1px solid #4f46e5;
+  color: #4f46e5;
+}
+.btn-outline:hover {
+  background: #eef2ff;
+}
+.dark .btn-outline {
+  border-color: #818cf8;
+  color: #a5b4fc;
+}
+.dark .btn-outline:hover {
+  background: #334155;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+.icon-btn:hover {
+  background: #f1f5f9;
+}
+.dark .icon-btn:hover {
+  background: #334155;
+}
+
+/* 네비게이션 링크 및 현재 섹션 강조 */
+.nav-link {
+  color: #475569;
+  transition: color 0.2s;
+}
+.dark .nav-link {
+  color: #cbd5e1;
+}
+.nav-link:hover,
+.nav-link.active {
+  color: #4f46e5;
+}
+.dark .nav-link:hover,
+.dark .nav-link.active {
+  color: #a5b4fc;
+}
+
+/* 포커스 표시 (키보드 접근성) */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* 스킬 바 */
+.skill-track {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #e2e8f0;
+}
+.dark .skill-track {
+  background: #334155;
+}
+.skill-bar {
+  width: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #6366f1, #4f46e5);
+  transition: width 1s ease-out;
+}
+
+/* 기술 태그 */
+.tag {
+  display: inline-block;
+  border-radius: 9999px;
+  background: #e0e7ff;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4338ca;
+}
+.dark .tag {
+  background: #312e81;
+  color: #c7d2fe;
+}
+
+/* SNS 링크 카드 */
+.sns-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1.25rem 0.5rem;
+  font-weight: 600;
+  transition: transform 0.2s, border-color 0.2s, color 0.2s;
+}
+.dark .sns-link {
+  border-color: #334155;
+  background: #1e293b;
+}
+.sns-link:hover {
+  transform: translateY(-4px);
+  border-color: #4f46e5;
+  color: #4f46e5;
+}
+.sns-url {
+  display: none; /* 화면에서는 숨기고 인쇄할 때만 표시 */
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+
+/* 스크롤 시 나타나는 효과 (JS가 동작할 때만 적용) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.js .reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* 맨 위로 가기 버튼 */
+.to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: #4f46e5;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.to-top.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 움직임 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .reveal,
+  .skill-bar {
+    transition: none;
+  }
+}
+
+/* 인쇄(PDF 저장) 스타일 */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  #site-header,
+  #to-top,
+  #print-btn,
+  #copy-email,
+  #copy-status {
+    display: none !important;
+  }
+
+  #hero {
+    min-height: auto;
+    padding: 0;
+    background: none !important;
+  }
+
+  .section,
+  .section.bg-slate-50 {
+    padding: 1rem 0 !important;
+    background: none !important;
+  }
+
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .skill-bar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .card,
+  .sns-link {
+    break-inside: avoid;
+    border-color: #ccc !important;
+    background: #fff !important;
+  }
+
+  /* 인쇄에서는 SNS 아이콘 대신 URL 텍스트를 보여줌 */
+  .sns-link svg {
+    display: none;
+  }
+  .sns-url {
+    display: block;
+  }
+}
